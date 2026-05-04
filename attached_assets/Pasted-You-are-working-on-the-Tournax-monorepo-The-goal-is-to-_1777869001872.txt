@@ -1,0 +1,55 @@
+You are working on the Tournax monorepo. The goal is to make the Rust backend (`artifacts/api-server/rust/`) fully complete and replace the TypeScript backend (`artifacts/api-server/src/`).
+
+## Current Problem
+The Rust backend has all route files but some are incomplete compared to the TypeScript version:
+- `users.rs` — only ~420 lines vs TypeScript's 872 lines (missing ~half the endpoints)
+- `storage.rs` — only ~113 lines vs TypeScript's 226 lines (missing endpoints)
+- `admin.rs` — ~546 lines vs TypeScript's 680 lines (some endpoints missing)
+- `groups.rs` — ~337 lines vs TypeScript's 474 lines (some endpoints missing)
+
+## Your Task
+Go through each TypeScript route file in `artifacts/api-server/src/routes/` and compare it with the corresponding Rust file in `artifacts/api-server/rust/src/routes/`. For every endpoint that exists in TypeScript but is MISSING in Rust, implement it in Rust.
+
+## How to do it — Step by step
+
+### Step 1: Audit missing endpoints
+For each pair of files, list every Express route (GET/POST/PUT/DELETE) in the `.ts` file and check if the equivalent Axum handler exists in the `.rs` file.
+
+### Step 2: Implement missing endpoints
+Follow the existing Rust code style exactly:
+- Use `sqlx::query!` macros for DB queries (same as existing Rust code)
+- Use `AppState` from `state.rs` for shared state
+- Use `AuthUser` extractor from `auth_middleware.rs` for protected routes
+- Return `Result<Json<Value>, AppError>` from handlers
+- Use `AppError` from `error.rs` for error handling
+- Match the same business logic as the TypeScript version
+
+### Step 3: Priority order (do in this order)
+1. `users.rs` — highest priority, most missing
+2. `storage.rs` — file upload/download endpoints
+3. `admin.rs` — admin panel endpoints
+4. `groups.rs` — group chat endpoints
+
+### Step 4: Register routes
+Make sure every new handler is registered in `routes/mod.rs` under the correct router.
+
+### Step 5: Verify it compiles
+Run `cargo build` inside `artifacts/api-server/rust/` and fix any compile errors.
+
+## Important rules
+- Do NOT change the TypeScript code — only add to Rust
+- Do NOT change existing working Rust handlers — only add missing ones
+- Keep the same URL paths as TypeScript (e.g. if TS has `router.get('/profile/:id')`, Rust should have `"/profile/:id"`)
+- Use the same database table/column names — check `lib/db/src/schema/` for the Drizzle schema if unsure
+- For file uploads, use `axum::extract::Multipart`
+- For JWT auth, use the existing `auth_middleware.rs` extractor
+
+## Reference files
+- TypeScript routes: `artifacts/api-server/src/routes/*.ts`
+- Rust routes: `artifacts/api-server/rust/src/routes/*.rs`
+- DB schema: `lib/db/src/schema/*.ts`
+- Rust state: `artifacts/api-server/rust/src/state.rs`
+- Rust error handling: `artifacts/api-server/rust/src/error.rs`
+- Rust models: `artifacts/api-server/rust/src/models.rs`
+
+Start with `users.rs`. Show me what endpoints are missing first, then implement them one by one.
