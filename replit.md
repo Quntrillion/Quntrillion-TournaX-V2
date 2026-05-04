@@ -25,3 +25,26 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Rust Backend (`artifacts/api-server/rust/`)
+
+A complete Axum-based Rust API server that mirrors all TypeScript route behaviour. Built with:
+- **Framework**: Axum 0.7 + Tokio
+- **Database**: SQLx 0.7 (non-macro `sqlx::query` to avoid offline cache requirement)
+- **Auth**: JWT (`jsonwebtoken`) via `AuthUser` / `AdminUser` extractors in `auth_middleware.rs`
+- **Realtime**: Socket.IO (`socketioxide`) — emits via `AppState::emit_to_user(user_id, event, data)`
+- **Storage**: Replit Object Storage (falls back to base64 data URL / `/tmp`)
+- **Password hashing**: bcrypt
+
+### Route files (all fully implemented)
+| File | Endpoints |
+|------|-----------|
+| `routes/users.rs` | User CRUD, profiles, follow/unfollow, squad, DMs, message-requests, esports-stats, H2H, LFT, notifications, reactions, complaints |
+| `routes/groups.rs` | Group CRUD, messages (emits to all members), join-requests, reactions, discover, by-host |
+| `routes/admin.rs` | Dashboard, player/host management, ban/verify, balance, withdrawals, broadcast, earnings analytics |
+| `routes/storage.rs` | Multipart upload, presigned URL request, object serve |
+
+### Build note
+`cargo` is not in the shell PATH in the Replit NixOS environment.
+Compile via a Replit workflow or by adding cargo to PATH via nix-shell.
+All SQL uses `sqlx::query` (not `sqlx::query!`) to avoid needing a `.sqlx/` offline cache at compile time.
